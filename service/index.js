@@ -11,6 +11,7 @@ const {
 } = require("../utils/supabaseStorage");
 const { createFeed } = require("./feed.service");
 const { sendPushNotificationBulk } = require("./notificaion.service");
+const { chatBotAi } = require("./chatBotAi");
 const {
   PERFECT_SCORE_MESSAGES,
   HOMEWORK_COMPLETION_REMINDER,
@@ -2075,13 +2076,38 @@ const calculateAccuracy = (results = []) => {
   return (correctCount / results.length) * 100;
 };
 
-const getAppreciationMessage = (accuracy) => {
-  if (accuracy === 100) return getRandomMessage(PERFECT_SCORE_MESSAGES);
-  if (accuracy >= 90) return getRandomMessage(EXCELLENT_SCORE_MESSAGES);
-  if (accuracy >= 80) return getRandomMessage(MEDIUM_SCORE_MESSAGE);
-  if (accuracy >= 70) return getRandomMessage(LOW_SCORE_MESSAGE);
+const getAppreciationMessage = async (accuracy) => {
+  const fallbackMessage =
+    accuracy === 100
+      ? getRandomMessage(PERFECT_SCORE_MESSAGES)
+      : accuracy >= 90
+        ? getRandomMessage(EXCELLENT_SCORE_MESSAGES)
+        : accuracy >= 80
+          ? getRandomMessage(MEDIUM_SCORE_MESSAGE)
+          : accuracy >= 70
+            ? getRandomMessage(LOW_SCORE_MESSAGE)
+            : getRandomMessage(SUPER_LOW_MESSAGE);
 
-  return getRandomMessage(SUPER_LOW_MESSAGE);
+  try {
+    const message = await chatBotAi(
+      `The student's quiz score is ${accuracy} out of 100.`,
+    );
+    if (message.trim()) {
+      return message.trim();
+    }
+
+    logger.warn(
+      { accuracy },
+      "appreciation_message_generation_empty_using_fallback",
+    );
+  } catch (error) {
+    logger.warn(
+      { err: error, accuracy },
+      "appreciation_message_generation_failed_using_fallback",
+    );
+  }
+
+  return fallbackMessage;
 };
 
 const sendAppreciationNotifications = async () => {
@@ -2106,7 +2132,7 @@ const sendAppreciationNotifications = async () => {
     const accuracy = calculateAccuracy(homework.results);
     const questionName = homework.questionId?.questionId;
     const messageHeader = `Great Job! ${questionName}`;
-    const messageBody = getAppreciationMessage(accuracy);
+    const messageBody = await getAppreciationMessage(accuracy);
 
     const notification = await Notification.create({
       studentId: student._id,

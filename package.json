@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node dist/app.js",
     "dev": "tsx watch app.js",
+    "testz": "tsx service/chatBotAi.ts",
     "build": "tsc && tsc-alias",
     "prod": "npm run build && npm start",
     "prod:pm2": "npm run build && pm2 start dist/server.js --name jj-wings-backend && pm2 logs jj-wings-backend",
@@ -23,6 +24,7 @@
   "license": "ISC",
   "dependencies": {
     "@faker-js/faker": "^10.5.0",
+    "@google/genai": "^3.8.0",
     "@supabase/supabase-js": "^2.108.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
