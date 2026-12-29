@@ -1,5 +1,6 @@
 import Student from "./student";
 import Admin from "./admin";
+import AdminConfiguration from "./adminConfiguration";
 import Question from "./question";
 import HomeWork from "./homework";
 import Score from "./score";
@@ -17,6 +18,7 @@ import Group from "./group";
 export {
   Student,
   Admin,
+  AdminConfiguration,
   Question,
   HomeWork,
   Score,

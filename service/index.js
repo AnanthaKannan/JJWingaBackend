@@ -25,6 +25,7 @@ const {
   Student,
   HomeWork,
   Admin,
+  AdminConfiguration,
   Question,
   Score,
   Notification,
@@ -2618,6 +2619,12 @@ const homeWorkRemainder = async () => {
 };
 
 const assignHomeworkAutomatically = async () => {
+  const adminsWithHomeworkDisabled = await AdminConfiguration.distinct(
+    "adminId",
+    {
+      autoAssignHomework: true,
+    },
+  );
   const dayOfWeek = [
     "sunday",
     "monday",
@@ -2627,7 +2634,10 @@ const assignHomeworkAutomatically = async () => {
     "friday",
     "saturday",
   ][new Date().getDay()];
-  const students = (await Student.find({ isDeleted: false })
+  const students = (await Student.find({
+    isDeleted: false,
+    createdBy: { $nin: adminsWithHomeworkDisabled },
+  })
     .select("orgId _id level name createdBy homeworkSchedule"))
     .filter((student) => student.homeworkSchedule?.[dayOfWeek] === true);
   const questionCount = 1; // how may question want to assign

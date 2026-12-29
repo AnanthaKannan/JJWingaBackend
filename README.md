@@ -26,3 +26,10 @@ Admins can configure which weekdays receive automatically assigned homework:
 
 Both endpoints require an authenticated admin. Students without a schedule do not receive automatically assigned homework. The assignment weekday is evaluated in the server's local timezone.
 
+Admins can also control automatic assignment for all students they created:
+
+- `GET /v1/api/admin/homework-configuration` returns `autoAssignHomework` (defaults to `true`).
+- `PATCH /v1/api/admin/homework-configuration` accepts `{ "autoAssignHomework": false }` or `true`.
+
+When an admin disables this setting, the cron skips all students created by that admin, even if their weekday schedule is enabled.
+
