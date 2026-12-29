@@ -2618,9 +2618,18 @@ const homeWorkRemainder = async () => {
 };
 
 const assignHomeworkAutomatically = async () => {
-  const students = await Student.find({ isDeleted: false }).select(
-    "orgId _id level name createdBy",
-  );
+  const dayOfWeek = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+  ][new Date().getDay()];
+  const students = (await Student.find({ isDeleted: false })
+    .select("orgId _id level name createdBy homeworkSchedule"))
+    .filter((student) => student.homeworkSchedule?.[dayOfWeek] === true);
   const questionCount = 1; // how may question want to assign
 
   const promiseResult = students.map(async (s) => {

@@ -3,6 +3,16 @@ import bcrypt from "bcryptjs";
 
 import { uniqueStringArray } from "@utils";
 
+export interface IHomeworkSchedule {
+  sunday: boolean;
+  monday: boolean;
+  tuesday: boolean;
+  wednesday: boolean;
+  thursday: boolean;
+  friday: boolean;
+  saturday: boolean;
+}
+
 export interface IStudent extends Document {
   studentId: string;
   deviceIds: string[];
@@ -16,6 +26,7 @@ export interface IStudent extends Document {
   deletedDate: Date | null;
   createdBy: Types.ObjectId;
   orgId: Types.ObjectId;
+  homeworkSchedule?: IHomeworkSchedule;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -77,6 +88,22 @@ const studentSchema = new Schema<IStudent>(
       type: Schema.Types.ObjectId,
       ref: "Organization",
       required: [true, "Creator (Organization) reference is required"],
+    },
+    homeworkSchedule: {
+      type: new Schema<IHomeworkSchedule>(
+        {
+          sunday: { type: Boolean, required: true },
+          monday: { type: Boolean, required: true },
+          tuesday: { type: Boolean, required: true },
+          wednesday: { type: Boolean, required: true },
+          thursday: { type: Boolean, required: true },
+          friday: { type: Boolean, required: true },
+          saturday: { type: Boolean, required: true },
+        },
+        { _id: false },
+      ),
+      required: false,
+      default: undefined,
     },
   },
   {
