@@ -2622,7 +2622,7 @@ const assignHomeworkAutomatically = async () => {
   const adminsWithHomeworkDisabled = await AdminConfiguration.distinct(
     "adminId",
     {
-      autoAssignHomework: true,
+      autoAssignHomework: false,
     },
   );
   const dayOfWeek = [
