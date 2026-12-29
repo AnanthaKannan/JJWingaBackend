@@ -8,6 +8,8 @@ import {
 } from "../middleware/auth";
 import { uploadSingleFile } from "../middleware/upload";
 import * as orgController from "../controllers/org.controller";
+import * as homeworkScheduleController from "../controllers/homework-schedule.controller";
+import * as adminHomeworkConfigController from "../controllers/admin-homework-config.controller";
 import { validate } from "../middleware/validate";
 import * as schema from "../validates";
 
@@ -35,6 +37,28 @@ router.post(
   "/admin/students/:id/reset-password",
   ...admin,
   controller.resetStudentPasswordController,
+);
+router.get(
+  "/admin/students/:studentId/homework-schedule",
+  ...admin,
+  homeworkScheduleController.getHomeworkScheduleController,
+);
+router.patch(
+  "/admin/students/:studentId/homework-schedule",
+  ...admin,
+  validate(schema.updateHomeworkSchedule),
+  homeworkScheduleController.updateHomeworkScheduleController,
+);
+router.get(
+  "/admin/homework-configuration",
+  ...admin,
+  adminHomeworkConfigController.getAdminHomeworkConfigurationController,
+);
+router.patch(
+  "/admin/homework-configuration",
+  ...admin,
+  validate(schema.updateAdminHomeworkConfiguration),
+  adminHomeworkConfigController.updateAdminHomeworkConfigurationController,
 );
 
 router.get("/ranking", authenticate, controller.getRankingController);

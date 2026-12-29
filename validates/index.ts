@@ -63,6 +63,29 @@ export const recalculateStudentScore = z.object({
   studentId: objectIdSchema,
 });
 
+export const updateHomeworkSchedule = z
+  .object(
+    {
+      sunday: z.boolean().optional(),
+      monday: z.boolean().optional(),
+      tuesday: z.boolean().optional(),
+      wednesday: z.boolean().optional(),
+      thursday: z.boolean().optional(),
+      friday: z.boolean().optional(),
+      saturday: z.boolean().optional(),
+    },
+  )
+  .strict()
+  .refine((schedule) => Object.keys(schedule).length > 0, {
+    message: "At least one weekday setting is required",
+  });
+
+export const updateAdminHomeworkConfiguration = z
+  .object({
+    autoAssignHomework: z.boolean(),
+  })
+  .strict();
+
 export const createGroup = z.object({
   groupName: z.string().trim().min(1, "Group name is required"),
   studentIds: z.array(objectIdSchema).min(1, "At least one user is required"),
